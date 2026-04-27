@@ -19,6 +19,6 @@ Route::get('/movie/{movie}', [MovieController::class, 'detail'])->name('movies.s
 Route::get('/movies/create', [MovieController::class, 'create'])->name('movies.create');
 Route::post('/movies/store', [MovieController::class, 'store'])->name('movies.store');
 Route::get('/movies/data', [MovieController::class, 'data'])->name('movies.data');
-Route::get('/movies/edit/{movie}', [MovieController::class, 'form_edit'])->name('movies.edit');
+Route::get('/movies/edit/{movie}', [MovieController::class, 'edit'])->name('movies.edit');
 Route::put('/movies/{movie}/update', [MovieController::class, 'update'])->name('movies.update');
-Route::delete('/movies/{movie}', [MovieController::class, 'delete'])->name('movies.delete');
+Route::delete('/movies/{movie}', [MovieController::class, 'destroy'])->name('movies.delete');
