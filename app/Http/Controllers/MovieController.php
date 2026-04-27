@@ -6,20 +6,17 @@ use App\Http\Requests\StoreMovieRequest;
 use App\Http\Requests\UpdateMovieRequest;
 use App\Models\Movie;
 use App\Models\Category;
-use Illuminate\Support\Facades\File;
-use Illuminate\Support\Str;
+use App\Services\MovieService;
 
 class MovieController extends Controller
 {
+    public function __construct(
+        protected MovieService $movieService
+    ) {}
+
     public function index()
     {
-        $movies = Movie::latest()
-            ->when(request('search'), function ($query, $search) {
-                $query->where('judul', 'like', "%{$search}%")
-                    ->orWhere('sinopsis', 'like', "%{$search}%");
-            })
-            ->paginate(6)
-            ->withQueryString();
+        $movies = $this->movieService->getAllMoviesPaginated(6, request('search'));
 
         return view('homepage', compact('movies'));
     }
@@ -38,25 +35,19 @@ class MovieController extends Controller
 
     public function store(StoreMovieRequest $request)
     {
-        $data = $request->validated();
-        $photo = $request->file('foto_sampul');
-        $fileName = Str::uuid()->toString() . '.' . $photo->getClientOriginalExtension();
-        $photo->move(public_path('images'), $fileName);
-
-        $data['foto_sampul'] = $fileName;
-        Movie::create($data);
+        $this->movieService->createMovie($request->validated(), $request->file('foto_sampul'));
 
         return redirect()->route('movies.index')->with('success', 'Data berhasil disimpan');
     }
 
     public function data()
     {
-        $movies = Movie::with('category')->latest()->paginate(10);
+        $movies = $this->movieService->getAllMoviesWithCategoryPaginated(10);
 
         return view('data-movies', compact('movies'));
     }
 
-    public function form_edit(Movie $movie)
+    public function edit(Movie $movie)
     {
         $categories = Category::all();
 
@@ -65,32 +56,14 @@ class MovieController extends Controller
 
     public function update(UpdateMovieRequest $request, Movie $movie)
     {
-        $data = $request->validated();
-
-        if ($request->hasFile('foto_sampul')) {
-            $photo = $request->file('foto_sampul');
-            $fileName = Str::uuid()->toString() . '.' . $photo->getClientOriginalExtension();
-            $photo->move(public_path('images'), $fileName);
-
-            if ($movie->foto_sampul && File::exists(public_path('images/' . $movie->foto_sampul))) {
-                File::delete(public_path('images/' . $movie->foto_sampul));
-            }
-
-            $data['foto_sampul'] = $fileName;
-        }
-
-        $movie->update($data);
+        $this->movieService->updateMovie($movie, $request->validated(), $request->file('foto_sampul'));
 
         return redirect()->route('movies.data')->with('success', 'Data berhasil diperbarui');
     }
 
-    public function delete(Movie $movie)
+    public function destroy(Movie $movie)
     {
-        if ($movie->foto_sampul && File::exists(public_path('images/' . $movie->foto_sampul))) {
-            File::delete(public_path('images/' . $movie->foto_sampul));
-        }
-
-        $movie->delete();
+        $this->movieService->deleteMovie($movie);
 
         return redirect()->route('movies.data')->with('success', 'Data berhasil dihapus');
     }

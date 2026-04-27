@@ -4,32 +4,15 @@
 
 @section('content')
 
-@if (session('success'))
-    <div class="alert alert-success">
-        {{ session('success') }}
-    </div>
-@endif
-
 <h1>Popular Movie</h1>
 <div class="row">
-    @foreach ($movies as $movie)
-    <div class="col-lg-6">
-        <div class="card mb-3" style="max-width: 540px;">
-            <div class="row g-0">
-                <div class="col-md-4">
-                    <img src="{{ asset('images/' . $movie->foto_sampul) }}" class="img-fluid rounded-start" alt="{{ $movie->judul }}">
-                </div>
-                <div class="col-md-8">
-                    <div class="card-body">
-                        <h5 class="card-title">{{ $movie->judul }}</h5>
-                        <p class="card-text">{{ $movie->sinopsis }}</p>
-                        <a href="{{ route('movies.show', $movie) }}" class="btn btn-success">Lihat Selanjutnya</a>
-                    </div>
-                </div>
-            </div>
+    @forelse ($movies as $movie)
+        @include('partials.movie-card', ['movie' => $movie])
+    @empty
+        <div class="col-12 text-center my-5">
+            <h5 class="text-muted">Maaf, film tidak ditemukan.</h5>
         </div>
-    </div>
-    @endforeach
+    @endforelse
     <div class="d-flex justify-content-center">
         {{ $movies->links() }}
     </div>
